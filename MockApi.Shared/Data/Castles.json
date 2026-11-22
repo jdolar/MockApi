@@ -1,0 +1,87 @@
+[
+  {
+    "Name": "Neuschwanstein Castle",
+    "Location": "Bavaria, Germany",
+    "Built": 1869,
+    "ArchitecturalStyle": "Romanesque Revival",
+    "Type": "Royal Palace",
+    "Features": [
+      "Fairytale towers",
+      "Throne Hall",
+      "Swan motifs",
+      "Mountain views",
+      "Ornate interior decorations"
+    ],
+    "Description": "A magnificent 19th-century castle built by King Ludwig II of Bavaria, famous for its fairytale appearance and picturesque mountain setting.",
+    "HistoricalSignificance": "Commissioned by King Ludwig II, the castle represents the romantic ideals of the 19th century and inspired the design of Disney's Sleeping Beauty Castle.",
+    "IsOpenToVisitors": true
+  },
+  {
+    "Name": "Edinburgh Castle",
+    "Location": "Edinburgh, Scotland",
+    "Built": 1103,
+    "ArchitecturalStyle": "Medieval Scottish",
+    "Type": "Fortress",
+    "Features": [
+      "Stone fortifications",
+      "Royal Palace",
+      "St Margaret's Chapel",
+      "Scottish Crown Jewels",
+      "Military museums"
+    ],
+    "Description": "A historic fortress overlooking Edinburgh from Castle Rock, offering panoramic views of the city.",
+    "HistoricalSignificance": "One of Scotland's most important historical sites, Edinburgh Castle played a central role in numerous wars and royal events.",
+    "IsOpenToVisitors": true
+  },
+  {
+    "Name": "Bran Castle",
+    "Location": "Bran, Romania",
+    "Built": 1377,
+    "ArchitecturalStyle": "Gothic",
+    "Type": "Medieval Fortress",
+    "Features": [
+      "Defensive towers",
+      "Narrow staircases",
+      "Wooden galleries",
+      "Secret passages",
+      "Mountain scenery"
+    ],
+    "Description": "A medieval castle perched on a rocky hill in Transylvania, famous for its association with the Dracula legend.",
+    "HistoricalSignificance": "Originally built as a strategic defensive fortress, Bran Castle later became a royal residence and is now a popular tourist attraction.",
+    "IsOpenToVisitors": true
+  },
+  {
+    "Name": "Predjama Castle",
+    "Location": "Predjama, Slovenia",
+    "Built": 1274,
+    "ArchitecturalStyle": "Gothic",
+    "Type": "Cave Castle",
+    "Features": [
+      "Built into a cave entrance",
+      "Hidden tunnels",
+      "Cliffside location",
+      "Defensive architecture",
+      "Underground passages"
+    ],
+    "Description": "A unique Renaissance-era castle dramatically built into the mouth of a cave beneath a towering limestone cliff.",
+    "HistoricalSignificance": "Famous for its association with the knight Erazem of Predjama, who used the castle's hidden passages to resist a siege.",
+    "IsOpenToVisitors": true
+  },
+  {
+    "Name": "Windsor Castle",
+    "Location": "Windsor, England",
+    "Built": 1070,
+    "ArchitecturalStyle": "Gothic and Georgian",
+    "Type": "Royal Castle",
+    "Features": [
+      "State Apartments",
+      "St George's Chapel",
+      "Round Tower",
+      "Royal gardens",
+      "Historic art collection"
+    ],
+    "Description": "A historic royal residence located in Windsor, known for its impressive architecture and centuries of royal history.",
+    "HistoricalSignificance": "Founded by William the Conqueror, Windsor Castle has served as a royal residence for nearly a thousand years.",
+    "IsOpenToVisitors": true
+  }
+]

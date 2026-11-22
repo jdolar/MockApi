@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="MockApi.Core/MockApi.Core.csproj" />
+  <Project Path="MockApi.EndpointGenerator/MockApi.EndpointGenerator.csproj" />
+  <Project Path="MockApi.Server/MockApi.Server.csproj" />
+  <Project Path="MockApi.Shared/MockApi.Shared.csproj" Id="027c15ce-163a-4950-908e-bce6f7fd6302" />
+</Solution>

@@ -1,0 +1,30 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net11.0</TargetFramework>
+		<Version>0.0.1</Version>
+		<AssemblyVersion>0.0.0.1</AssemblyVersion>
+		<FileVersion>0.0.0.1</FileVersion>
+		<Authors>jdolar</Authors>
+		<GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Bogus" Version="35.6.5" />
+		<PackageReference Include="Microsoft.Extensions.Logging" Version="11.0.0" />
+		<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
+		<PackageReference Include="Swashbuckle.AspNetCore" Version="11.0.1" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<AssemblyMetadata Include="Authors" Value="$(Authors)" />
+	</ItemGroup>
+	
+	<ItemGroup>
+	  <ProjectReference Include="..\MockApi.EndpointGenerator\MockApi.EndpointGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+	  <ProjectReference Include="..\MockApi.Shared\MockApi.Shared.csproj" />
+	</ItemGroup>
+	
+</Project>
