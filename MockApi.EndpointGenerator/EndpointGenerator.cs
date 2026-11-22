@@ -1,5 +1,6 @@
 ﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using System;
 using System.Linq;
 namespace MockApi.EndpointGenerator;
 
@@ -8,6 +9,59 @@ public class EndpointGenerator : IIncrementalGenerator
 {
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
+        context.RegisterPostInitializationOutput(ctx =>
+        {
+            ctx.AddSource("GeneratorTest.g.cs", """
+            namespace MockApi.Core.Generated
+            {
+                public static class GeneratorTest
+                {
+                    public const string Message = "Generator is running!";
+                }
+            }
+            """);
+        });
+
+        var jsonDefinitions = context.AdditionalTextsProvider
+            .Where(static file =>
+                file.Path.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+            .Select(static (file, cancellationToken) =>
+            {
+                var text = file.GetText(cancellationToken);
+
+                return new
+                {
+                    FilePath = file.Path,
+                    Content = text?.ToString()
+                };
+            })
+            .Where(static file => file.Content is not null)
+            .Select(static (file, _) =>
+                new
+                {
+                    file.FilePath,
+                    Definition = Parser.Parse(file.Content!)
+                });
+
+        context.RegisterSourceOutput(jsonDefinitions, static (spc, definition) =>
+        {
+            if (definition.Definition is null)
+                return;
+
+            var source = $$"""
+                namespace MockApi.Core.Generated
+                {
+                    internal static class JsonDefinition_{{definition.Definition.Name}}
+                    {
+                        public const string Name = "{{definition.Definition.Name}}";
+                        public const string Route = "{{definition.Definition.Route}}";
+                    }
+                }
+                """;
+
+            spc.AddSource($"JsonDefinition_{definition.Definition.Name}.g.cs", source);
+        });
+
         // Find all class declarations
         var classDeclarations = context.SyntaxProvider.CreateSyntaxProvider(
             predicate: static (node, _) => node is ClassDeclarationSyntax,

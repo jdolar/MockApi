@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MockApi.Core\MockApi.Core.csproj" />
+    <ProjectReference Include="..\MockApi.EndpointGenerator\MockApi.EndpointGenerator.csproj" />
   </ItemGroup>
 
 </Project>

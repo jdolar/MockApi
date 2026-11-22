@@ -1,0 +1,47 @@
+{
+  "name": "CreateUser",
+  "route": "/api/users",
+  "method": "POST",
+  "description": "Creates a new user.",
+  "request": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "required": true
+      },
+      "email": {
+        "type": "string",
+        "required": true
+      },
+      "age": {
+        "type": "integer",
+        "required": true
+      }
+    }
+  },
+  "responses": [
+    {
+      "statusCode": 201,
+      "description": "User created",
+      "body": {
+        "id": 1,
+        "name": "John",
+        "email": "john@example.com",
+        "age": 25
+      }
+    },
+    {
+      "statusCode": 400,
+      "description": "Invalid user",
+      "when": {
+        "body": {
+          "age": -1
+        }
+      },
+      "body": {
+        "error": "Age must be positive"
+      }
+    }
+  ]
+}

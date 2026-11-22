@@ -1,0 +1,22 @@
+﻿using MockApi.EndpointGenerator.Models;
+using System.Text.Json;
+namespace MockApi.EndpointGenerator;
+internal static class Parser
+{
+    private static readonly JsonSerializerOptions Options = new()
+    {
+        PropertyNameCaseInsensitive = true
+    };
+
+    public static EndPoint? Parse(string content)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<EndPoint>(content, Options);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+}

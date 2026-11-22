@@ -9,6 +9,9 @@
 		<GenerateAssemblyInfo>true</GenerateAssemblyInfo>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
+
+		<EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+		<CompilerGeneratedFilesOutputPath>$(BaseIntermediateOutputPath)Generated</CompilerGeneratedFilesOutputPath>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -21,10 +24,17 @@
 	<ItemGroup>
 		<AssemblyMetadata Include="Authors" Value="$(Authors)" />
 	</ItemGroup>
-	
+
 	<ItemGroup>
-	  <ProjectReference Include="..\MockApi.EndpointGenerator\MockApi.EndpointGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
-	  <ProjectReference Include="..\MockApi.Shared\MockApi.Shared.csproj" />
+		<AdditionalFiles Include="..\MockApi.Shared\Definitions\**\*.json" />
 	</ItemGroup>
-	
+
+	<ItemGroup>
+		<ProjectReference Include="..\MockApi.EndpointGenerator\MockApi.EndpointGenerator.csproj"
+                          OutputItemType="Analyzer"
+                          ReferenceOutputAssembly="false" />
+
+		<ProjectReference Include="..\MockApi.Shared\MockApi.Shared.csproj" />
+	</ItemGroup>
+
 </Project>

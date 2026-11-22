@@ -1,4 +1,5 @@
 using MockApi.Core;
+using MockApi.EndpointGenerator;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,6 +22,9 @@ app.Use(async (context, next) =>
     MockApi.Core.Loggers.Core.LogApiCall(app.Logger, context.Request.Method, context.Request.Path, context.Connection.RemoteIpAddress!);
     await next();
 });
+
+
+
 
 MockApi.Core.EndPoints.Generated.MapAll(app);
 
