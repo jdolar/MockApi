@@ -24,8 +24,6 @@ app.Use(async (context, next) =>
 });
 
 
-
-
 MockApi.Core.EndPoints.Generated.MapAll(app);
 
 Configure.StartSwagger(app);

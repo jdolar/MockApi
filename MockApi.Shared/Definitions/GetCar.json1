@@ -1,0 +1,41 @@
+﻿{
+  "description": "Gets a car by its ID.",
+  "method": "GET",
+  "name": "GetCar",
+  "request": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "required": true
+      }
+    }
+  },
+  "responses": [
+    {
+      "statusCode": 200,
+      "description": "Car found",
+      "body": {
+        "id": 1,
+        "brand": "Toyota",
+        "model": "Corolla",
+        "year": 2025,
+        "price": 25000,
+        "color": "White"
+      }
+    },
+    {
+      "statusCode": 404,
+      "description": "Car not found",
+      "when": {
+        "path": {
+          "id": 999
+        }
+      },
+      "body": {
+        "error": "Car not found"
+      }
+    }
+  ],
+  "route": "/api/cars/{id}"
+}}

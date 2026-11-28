@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "MockApi.EndpointGenerator": {
+      "commandName": "Project"
+    },
+    "Profile 1": {
+      "commandName": "DebugRoslynComponent",
+      "targetProject": "..\\MockApi.Core\\MockApi.Core.csproj"
+    }
+  }
+}

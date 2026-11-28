@@ -1,0 +1,38 @@
+﻿{
+  "description": "Gets a user by their ID.",
+  "method": "GET",
+  "name": "GetUser",
+  "request": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "required": true
+      }
+    }
+  },
+  "responses": [
+    {
+      "statusCode": 200,
+      "description": "User found",
+      "body": {
+        "id": 1,
+        "name": "John",
+        "email": "john@example.com",
+        "age": 25
+      }
+    },
+    {
+      "statusCode": 404,
+      "description": "User not found",
+      "when": {
+        "path": {
+          "id": 999
+        }
+      },
+      "body": {
+        "error": "User not found"
+      }
+    }
+  ]
+}  

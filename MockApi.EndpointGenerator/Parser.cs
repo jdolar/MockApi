@@ -1,4 +1,4 @@
-﻿using MockApi.EndpointGenerator.Models;
+﻿using MockApi.EndpointGenerator.Models.FromJson;
 using System.Text.Json;
 namespace MockApi.EndpointGenerator;
 internal static class Parser

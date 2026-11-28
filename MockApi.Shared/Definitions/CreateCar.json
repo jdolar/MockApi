@@ -1,0 +1,57 @@
+﻿{
+    "name": "CreateCar",
+    "route": "/api/cars",
+    "method": "POST",
+    "description": "Creates a new car.",
+    "request": {
+        "type": "object",
+        "properties": {
+            "brand": {
+                "type": "string",
+                "required": true
+            },
+            "model": {
+                "type": "string",
+                "required": true
+            },
+            "year": {
+                "type": "integer",
+                "required": true
+            },
+            "price": {
+                "type": "number",
+                "required": true
+            },
+            "color": {
+                "type": "string",
+                "required": false
+            }
+        }
+    },
+    "responses": [
+        {
+            "statusCode": 201,
+            "description": "Car created",
+            "body": {
+                "id": 1,
+                "brand": "Toyota",
+                "model": "Corolla",
+                "year": 2025,
+                "price": 25000,
+                "color": "White"
+            }
+        },
+        {
+            "statusCode": 400,
+            "description": "Invalid car",
+            "when": {
+                "body": {
+                    "year": -1
+                }
+            },
+            "body": {
+                "error": "Year must be positive"
+            }
+        }
+    ]
+}
