@@ -11,16 +11,17 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <AdditionalFiles Include="Definitions\GetCar.json1" />
-	  <AdditionalFiles Include="Definitions\GetUser.json1" />
-	</ItemGroup>
-
-	<ItemGroup>
 		<None Update="Data\Castles.json">
 			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
 		<None Update="Data\Weather.json">
 			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</None>
+		<None Update="Definitions\GetCar.json1">
+		  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+		<None Update="Definitions\GetUser.json1">
+		  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 		</None>
 		<None Update="Definitions\Users.json">
 			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
