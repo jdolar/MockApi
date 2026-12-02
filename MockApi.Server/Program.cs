@@ -1,5 +1,4 @@
 using MockApi.Core;
-using MockApi.EndpointGenerator;
 
 var builder = WebApplication.CreateBuilder(args);
 

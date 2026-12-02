@@ -7,17 +7,18 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Text.Json;
 namespace MockApi.EndpointGenerator.Generators;
 
 [Generator]
-public sealed class Generator : IIncrementalGenerator
+internal sealed class Generator : IIncrementalGenerator
 {
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-//#if DEBUG
-//        if (!Debugger.IsAttached)
-//            Debugger.Launch();
-//#endif
+#if DEBUG
+        if (!Debugger.IsAttached)
+            Debugger.Launch();
+#endif
 
         var definitions = context.AdditionalTextsProvider
             .Where(static file => file.Path.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
@@ -51,21 +52,35 @@ public sealed class Generator : IIncrementalGenerator
                 };
                 foreach (var property in definition.Request!.Properties!)
                 {
-                    var propertyModel = Mapper.MapProperty(property.Key, property.Value);
+                    var propertyModel = Mapper.MapRequestProperty(property.Key, property.Value);
                     requestModel.Properties.Add(propertyModel);
                 }
 
                 var requestSource = Model.Generate(requestModel);
-                spc.AddSource($"{requestSource.HintName}_{Constants.Generation.DtoFilePostfix}{Constants.Generation.FilePostfix}", requestSource.Source);
+                spc.AddSource($"{requestSource.HintName}_{Constants.Generation.Files.RequestPostfix}{Constants.Generation.Files.Postfix}", requestSource.Source);
 
                 // Generate Responses
-                List<Response> res = definition.Responses;
-                // To-Do Generate response models
+                var responses = definition.Responses;
+                foreach (var response in responses)
+                {
+                    if (response.Body is not JsonElement body)
+                        continue;
 
+                    var responseProperties = Mapper.MapResponseProperties(body);
+                    ObjectModel responseObject = new()
+                    {
+                        Name = $"{definition.Name}_{Constants.Generation.Files.ResponsePostfix}_{response.StatusCode}",
+                        Namespace = Constants.Generation.NameSpace,
+                        Properties = responseProperties
+                    };
 
-                // Generate endpoint
+                    var responseSource = Model.Generate(responseObject);
+                    spc.AddSource($"{responseObject.Name}{Constants.Generation.Files.Postfix}", responseSource.Source);
+                }
+
+                // Generate endpoint(s)
                 var endPointSource = EndPoint.Generate(definition.Name, definition.Method, definition.Route, definition.Description!);
-                spc.AddSource($"{definition.Name}_{Constants.Generation.EndpointFilePostFix}{Constants.Generation.FilePostfix}", endPointSource);
+                spc.AddSource($"{definition.Name}_{Constants.Generation.Files.EndpointPostFix}{Constants.Generation.Files.Postfix}", endPointSource);
 
             });
 
@@ -116,7 +131,7 @@ public sealed class Generator : IIncrementalGenerator
 
             var source = EndPoint.GenerateMapAll(endpoints);
 
-            spc.AddSource($"EndPoints{Constants.Generation.FilePostfix}", source);
+            spc.AddSource($"EndPoints{Constants.Generation.Files.Postfix}", source);
         });
     }
 }

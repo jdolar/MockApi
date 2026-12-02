@@ -10,7 +10,7 @@ internal static class EndPoint
 {
     public static string Generate(string name, string method, string route, string description)
     {
-        var classDeclaration = ClassDeclaration($"{Constants.Generation.EndpointFilePostFix}_{name}:{Constants.Generation.Interface}")
+        var classDeclaration = ClassDeclaration($"{Constants.Generation.Files.EndpointPostFix}_{name}:{Constants.Generation.Interface}")
             .AddModifiers(
                 Token(SyntaxKind.PublicKeyword),
                 Token(SyntaxKind.SealedKeyword));
@@ -52,25 +52,6 @@ internal static class EndPoint
                         Literal(value))))
             .WithSemicolonToken(Token(SyntaxKind.SemicolonToken));
     }
-    private static FieldDeclarationSyntax CreateVariable(
-        string name,
-        string value)
-    {
-        return FieldDeclaration(
-                VariableDeclaration(
-                        PredefinedType(
-                            Token(SyntaxKind.StringKeyword)))
-                    .AddVariables(
-                        VariableDeclarator(name)
-                            .WithInitializer(
-                                EqualsValueClause(
-                                    LiteralExpression(
-                                        SyntaxKind.StringLiteralExpression,
-                                        Literal(value))))))
-            .AddModifiers(
-                Token(SyntaxKind.PublicKeyword),
-                Token(SyntaxKind.StaticKeyword));
-    }
     public static string GenerateMapAll(IEnumerable<string> endpointTypes)
     {
         var statements = endpointTypes
@@ -106,7 +87,6 @@ internal static class EndPoint
 
         return compilationUnit.ToFullString();
     }
-
     private static StatementSyntax CreateMapInvocation(string endpointType)
     {
         return ExpressionStatement(

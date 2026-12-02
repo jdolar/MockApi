@@ -2,12 +2,13 @@
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using MockApi.EndpointGenerator.Models;
+using System.Collections.Generic;
 using System.Linq;
 using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 namespace MockApi.EndpointGenerator.Generators;
 internal static class Model
 {
-    public static GeneratedSource Generate(ObjectModel model)
+    internal static GeneratedSource Generate(ObjectModel model)
     {
         var properties = model.Properties
             .Select(GenerateProperty)
@@ -33,18 +34,23 @@ internal static class Model
             Source = compilationUnit.ToFullString()
         };
     }
-
-    private static PropertyDeclarationSyntax GenerateProperty(PropertyModel property)
+    internal static PropertyDeclarationSyntax GenerateProperty(PropertyModel property)
     {
         var propertyType = ParseTypeName(property.Type);
 
         if (property.Nullable && !property.Type.EndsWith("?"))
-        {
             propertyType = NullableType(propertyType);
-        }
 
+        var modifiers = new List<SyntaxToken>
+        {
+            Token(SyntaxKind.PublicKeyword)
+        };
+        
+        if (property.Required)
+            modifiers.Add(Token(SyntaxKind.RequiredKeyword));
+        
         return PropertyDeclaration(propertyType, property.Name)
-            .AddModifiers(Token(SyntaxKind.PublicKeyword))
+            .AddModifiers(modifiers.ToArray())
             .AddAccessorListAccessors(
                 AccessorDeclaration(SyntaxKind.GetAccessorDeclaration)
                     .WithSemicolonToken(Token(SyntaxKind.SemicolonToken)),

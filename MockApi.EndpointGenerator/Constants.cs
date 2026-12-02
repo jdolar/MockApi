@@ -1,12 +1,16 @@
 ﻿namespace MockApi.EndpointGenerator;
-public sealed class Constants
+internal sealed class Constants
 {
-    public sealed class Generation
+    internal sealed class Generation          
     {
-        public const string NameSpace = "MockApi.Core.EndPoints";
-        public const string EndpointFilePostFix = "EndPoint";
-        public const string FilePostfix = ".g.cs";
-        public const string DtoFilePostfix = "Request";
-        public const string Interface = "IEndPoint";
+        internal sealed class Files
+        {
+            internal const string RequestPostfix = "Request";
+            internal const string ResponsePostfix = "Response";
+            internal const string EndpointPostFix = "EndPoint";
+            internal const string Postfix = ".g.cs";
+        }
+        internal const string NameSpace = "MockApi.Core.EndPoints";
+        internal const string Interface = "IEndPoint";
     }
 }
