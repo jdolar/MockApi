@@ -1,6 +1,7 @@
 ﻿{
   "description": "Gets a car by its ID.",
   "method": "GET",
+  "path": "/api/cars/{id}",
   "name": "GetCar",
   "request": {
     "type": "object",
@@ -38,4 +39,4 @@
     }
   ],
   "route": "/api/cars/{id}"
-}}
+}

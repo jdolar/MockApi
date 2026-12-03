@@ -1,4 +1,6 @@
-﻿using MockApi.EndpointGenerator.Models.FromJson;
+﻿using Microsoft.CodeAnalysis;
+using MockApi.EndpointGenerator.Models.FromJson;
+using System;
 using System.Text.Json;
 namespace MockApi.EndpointGenerator;
 internal static class Parser
@@ -8,7 +10,7 @@ internal static class Parser
         PropertyNameCaseInsensitive = true
     };
 
-    public static EndPoint? Parse(string content)
+    internal static EndPoint? ParseFile(string content)
     {
         try
         {

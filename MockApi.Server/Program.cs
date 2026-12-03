@@ -1,7 +1,7 @@
 using MockApi.Core;
 
 var builder = WebApplication.CreateBuilder(args);
-
+builder.Configuration.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
 Configure.AddConsoleLogging(builder);
 Configure.ConfigureSwagger(builder);
 
@@ -23,7 +23,7 @@ app.Use(async (context, next) =>
 });
 
 
-MockApi.Core.EndPoints.Generated.MapAll(app);
+//MockApi.Core.EndPoints.Generated.MapAll(app);
 
 Configure.StartSwagger(app);
 

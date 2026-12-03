@@ -7,10 +7,10 @@ using System.Reflection;
 namespace MockApi.Core.EndPoints.Static;
 public sealed class Info : IEndPoint
 { 
-    public static string GroupName => string.Empty;
+    public static string Group => string.Empty;
     public static string Name => nameof(Info);
-    private static readonly Shared.Responses.Info _app = new();
-    private static readonly string _url = $"/{Name}";
+    public static string Path => $"/{Name}";
+    private static readonly Shared.Responses.Info _app = new();  
     private static readonly Assembly _assembly = typeof(Info).Assembly;
     private static int _requestCount = 0;
     public static void Map(IEndpointRouteBuilder app)
@@ -21,18 +21,18 @@ public sealed class Info : IEndPoint
         _app.FileVersion = _assembly.GetCustomAttribute<AssemblyFileVersionAttribute>()?.Version ?? "unknown";
         _app.Authors = _assembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == "Authors")?.Value ?? "unknown";
 
-        var group = app.MapEndpointGroup(GroupName);
+        var group = app.MapEndpointGroup(Group);
         group.MapGet(Name, Handle)
             .WithName(Name)
             .Produces<Shared.Responses.Info>(StatusCodes.Status200OK);
 
         var logger = app.ServiceProvider.GetRequiredService<ILogger<Info>>();
-        Loggers.Core.MapApiCall(logger, HttpMethods.Get, _url);
+        Loggers.Core.MapApiCall(logger, HttpMethods.Get, Path);
     }
     private static IResult Handle(ILogger<Info> logger)
     {
         _requestCount++;
-        Loggers.Core.LogApiCall(logger, HttpMethods.Get, _url, _requestCount);   
+        Loggers.Core.LogApiCall(logger, HttpMethods.Get, Path, _requestCount);   
         
         return Results.Json(_app);
     }

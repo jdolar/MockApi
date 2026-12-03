@@ -5,7 +5,25 @@ using Microsoft.Extensions.Logging;
 using Swashbuckle.AspNetCore.Swagger;
 namespace MockApi.Core;
 public static class Configure
-{
+{/*
+   return Host.CreateDefaultBuilder(args)
+                   .ConfigureAppConfiguration((context, config) =>
+                   {
+                       config.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
+                   })
+                   .ConfigureLogging(logging =>
+                   {
+                       logging.ClearProviders();
+                       logging.AddConsole();
+                       logging.AddSimpleConsole(options =>
+                       {
+                           options.SingleLine = true;
+                           options.TimestampFormat = "[HH:mm:ss] ";
+                       });
+
+                   })
+
+  */
     private static bool _swaggerEnabled;
     public static void AddConsoleLogging(WebApplicationBuilder builder)
     {
@@ -13,8 +31,14 @@ public static class Configure
 
         builder.Services.AddLogging(builder =>
         {
+            builder.ClearProviders();
             builder.AddConsole();
-            builder.SetMinimumLevel(LogLevel.Debug);
+            //builder.SetMinimumLevel(LogLevel.Debug);
+            builder.AddSimpleConsole(options =>
+            {
+                options.SingleLine = true;
+                options.TimestampFormat = "[HH:mm:ss] ";
+            });
         });
     }
     #region Swagger

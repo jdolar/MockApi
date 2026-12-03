@@ -1,6 +1,7 @@
 {
   "name": "CreateUser",
-  "route": "/api/users",
+  "group": "Users",
+  "path": "/api/users",
   "method": "POST",
   "description": "Creates a new user.",
   "request": {

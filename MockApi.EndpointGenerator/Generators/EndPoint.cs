@@ -5,39 +5,47 @@ using System;
 using System.Collections.Generic;
 using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 using System.Linq;
+using MockApi.EndpointGenerator.Models;
+using System.IO;
 namespace MockApi.EndpointGenerator.Generators;
+
 internal static class EndPoint
 {
-    public static string Generate(string name, string method, string route, string description)
+    internal static GeneratedSource Generate(string name, string method, string path, string description)
     {
-        var classDeclaration = ClassDeclaration($"{Constants.Generation.Files.EndpointPostFix}_{name}:{Constants.Generation.Interface}")
+        var classDeclaration = ClassDeclaration($"{name} : {Constants.Generation.Interface}")
             .AddModifiers(
                 Token(SyntaxKind.PublicKeyword),
                 Token(SyntaxKind.SealedKeyword));
 
         classDeclaration = classDeclaration.AddMembers(
             CreateProperty("Name", name),
-            CreateProperty("GroupName", name),
+            CreateProperty("Group", Path.GetFileName(path)),
             CreateProperty("Method", method),
-            CreateProperty("Route", route),
+            CreateProperty("Path", path),
             CreateProperty("Description", description),
-            CreateMethod(method, route, name));
+            CreateMethod(method, path, name));
 
-        return CompilationUnit()
+        var compilationUnit = CompilationUnit()
             .AddUsings(
-                    UsingDirective(ParseName("Microsoft.AspNetCore.Builder")),
-                    UsingDirective(ParseName("Microsoft.AspNetCore.Http")),
-                    UsingDirective(ParseName("Microsoft.AspNetCore.Routing")),
-                    UsingDirective(ParseName("Microsoft.Extensions.DependencyInjection")),
-                    UsingDirective(ParseName("Microsoft.Extensions.Logging")))
+                UsingDirective(ParseName("Microsoft.AspNetCore.Builder")),
+                UsingDirective(ParseName("Microsoft.AspNetCore.Http")),
+                UsingDirective(ParseName("Microsoft.AspNetCore.Routing")),
+                UsingDirective(ParseName("Microsoft.Extensions.DependencyInjection")),
+                UsingDirective(ParseName("Microsoft.Extensions.Logging")))
             .AddMembers(
                 NamespaceDeclaration(
-                    ParseName(Constants.Generation.NameSpace))
+                    ParseName($"{Constants.Generation.NameSpace}.Generated"))
             .AddMembers(classDeclaration))
-            .NormalizeWhitespace()
-            .ToFullString();
+            .NormalizeWhitespace();
+
+        return new GeneratedSource()
+        {
+            HintName = name,
+            Source = compilationUnit.ToFullString()
+        };
     }
-    private static PropertyDeclarationSyntax CreateProperty(string name, string value)
+    internal static PropertyDeclarationSyntax CreateProperty(string name, string value)
     {
         return PropertyDeclaration(
                 PredefinedType(Token(SyntaxKind.StringKeyword)),
@@ -52,7 +60,7 @@ internal static class EndPoint
                         Literal(value))))
             .WithSemicolonToken(Token(SyntaxKind.SemicolonToken));
     }
-    public static string GenerateMapAll(IEnumerable<string> endpointTypes)
+    internal static GeneratedSource GenerateMapAll(IEnumerable<string> endpointTypes)
     {
         var statements = endpointTypes
             .Select(CreateMapInvocation)
@@ -69,7 +77,7 @@ internal static class EndPoint
                     .WithType(ParseTypeName("IEndpointRouteBuilder")))
             .WithBody(Block(statements));
 
-        var classDeclaration = ClassDeclaration("Generated")
+        var classDeclaration = ClassDeclaration("ToMap")
             .AddModifiers(
                 Token(SyntaxKind.PublicKeyword),
                 Token(SyntaxKind.StaticKeyword))
@@ -85,9 +93,13 @@ internal static class EndPoint
             .AddMembers(namespaceDeclaration)
             .NormalizeWhitespace();
 
-        return compilationUnit.ToFullString();
+        return new GeneratedSource()
+        {
+            HintName = "ToMap",
+            Source = compilationUnit.ToFullString()
+        };
     }
-    private static StatementSyntax CreateMapInvocation(string endpointType)
+    internal static StatementSyntax CreateMapInvocation(string endpointType)
     {
         return ExpressionStatement(
             InvocationExpression(
@@ -98,7 +110,7 @@ internal static class EndPoint
             .AddArgumentListArguments(
                 Argument(IdentifierName("app"))));
     }
-    private static MethodDeclarationSyntax CreateMethod(string method, string route,string requestType)
+    internal static MethodDeclarationSyntax CreateMethod(string method, string route, string requestType)
     {
 
         var mapMethod = method.ToUpperInvariant() switch

@@ -1,6 +1,7 @@
 ﻿{
   "description": "Gets a user by their ID.",
   "method": "GET",
+  "path": "/api/users/{id}",
   "name": "GetUser",
   "request": {
     "type": "object",

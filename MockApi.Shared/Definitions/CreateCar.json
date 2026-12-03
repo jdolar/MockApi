@@ -1,9 +1,10 @@
 ﻿{
-    "name": "CreateCar",
-    "route": "/api/cars",
-    "method": "POST",
-    "description": "Creates a new car.",
-    "request": {
+  "name": "CreateCar",
+  "group": "Cars",
+  "path": "/api/cars",
+  "method": "POST",
+  "description": "Creates a new car.",
+  "request": {
         "type": "object",
         "properties": {
             "brand": {
