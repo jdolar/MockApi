@@ -8,7 +8,19 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 namespace MockApi.EndpointGenerator.Generators;
 internal static class Model
 {
-    internal static GeneratedSource Generate(ObjectModel model)
+    internal static ClassDeclarationSyntax GenerateClass(ObjectModel model)
+    {
+        var properties = model.Properties
+            .Select(GenerateProperty)
+            .ToArray();
+
+        return ClassDeclaration(model.Name)
+            .AddModifiers(
+                Token(SyntaxKind.InternalKeyword),
+                Token(SyntaxKind.SealedKeyword))
+            .AddMembers(properties); ;
+    }
+    internal static GeneratedSource Generate_old(ObjectModel model)
     {
         var properties = model.Properties
             .Select(GenerateProperty)

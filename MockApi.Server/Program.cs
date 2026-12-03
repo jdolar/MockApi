@@ -23,7 +23,7 @@ app.Use(async (context, next) =>
 });
 
 
-//MockApi.Core.EndPoints.Generated.MapAll(app);
+MockApi.Core.EndPoints.ToMap.MapAll(app);
 
 Configure.StartSwagger(app);
 

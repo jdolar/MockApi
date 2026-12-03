@@ -1,30 +1,58 @@
 ﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using MockApi.EndpointGenerator.Models;
+using MockApi.EndpointGenerator.Models.FromJson;
 using System;
 using System.Collections.Generic;
-using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
-using System.Linq;
-using MockApi.EndpointGenerator.Models;
 using System.IO;
+using System.Linq;
+using System.Net;
+using System.Text.Json;
+using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 namespace MockApi.EndpointGenerator.Generators;
 
 internal static class EndPoint
 {
-    internal static GeneratedSource Generate(string name, string method, string path, string description)
+    internal static GeneratedSource Generate(Models.FromJson.EndPoint endPoint)
     {
-        var classDeclaration = ClassDeclaration($"{name} : {Constants.Generation.Interface}")
+        // Generate DTO
+        ObjectModel requestModel = new($"{endPoint.Name}_{Constants.Generation.Files.RequestPostfix}", Constants.Generation.NameSpace);
+        var requestProperties = endPoint.Request?.Properties;
+        foreach (var property in requestProperties ?? Enumerable.Empty<KeyValuePair<string, PropertyDefinition>>())
+        {
+            var propertyModel = Mapper.MapRequestProperty(property.Key, property.Value);
+            requestModel.Properties.Add(propertyModel);
+        }
+        var requestSource = Model.GenerateClass(requestModel);
+
+        // Generate Responses
+        List<ClassDeclarationSyntax> responseSources = new();
+        var responses = endPoint.Responses;      
+        foreach (var response in responses)
+        {
+            if (response.Body is not JsonElement body)
+                continue;
+
+            var responseProperties = Mapper.MapResponseProperties(body);
+            ObjectModel responseObject = new($"{endPoint.Name}_{Constants.Generation.Files.ResponsePostfix}_{response.StatusCode}", Constants.Generation.NameSpace, responseProperties);
+
+            var responseSource = Model.GenerateClass(responseObject);
+            responseSources.Add(responseSource);
+        }
+
+        var classDeclaration = ClassDeclaration($"{endPoint.Name} : {Constants.Generation.Interface}")
             .AddModifiers(
                 Token(SyntaxKind.PublicKeyword),
                 Token(SyntaxKind.SealedKeyword));
 
         classDeclaration = classDeclaration.AddMembers(
-            CreateProperty("Name", name),
-            CreateProperty("Group", Path.GetFileName(path)),
-            CreateProperty("Method", method),
-            CreateProperty("Path", path),
-            CreateProperty("Description", description),
-            CreateMethod(method, path, name));
+            CreateProperty("Name", endPoint.Name),
+            CreateProperty("Group", Path.GetFileName(endPoint.Path)),
+            CreateProperty("Method", endPoint.Method),
+            CreateProperty("Path", endPoint.Path),
+            CreateProperty("Description", endPoint.Description!),
+            CreateMethod(endPoint.Method, endPoint.Path, endPoint.Name));
 
         var compilationUnit = CompilationUnit()
             .AddUsings(
@@ -36,12 +64,14 @@ internal static class EndPoint
             .AddMembers(
                 NamespaceDeclaration(
                     ParseName($"{Constants.Generation.NameSpace}.Generated"))
-            .AddMembers(classDeclaration))
+            .AddMembers(classDeclaration)
+            .AddMembers(requestSource)
+            .AddMembers(responseSources.ToArray()))
             .NormalizeWhitespace();
 
         return new GeneratedSource()
         {
-            HintName = name,
+            HintName = endPoint.Name,
             Source = compilationUnit.ToFullString()
         };
     }
