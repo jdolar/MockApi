@@ -16,8 +16,9 @@
                 "required": true
             },
             "year": {
-                "type": "integer",
-                "required": true
+              "type": "integer",
+              "required": false,
+              "nullable": true
             },
             "price": {
                 "type": "number",
@@ -25,7 +26,7 @@
             },
             "color": {
                 "type": "string",
-                "required": false
+                "required": true
             }
         }
     },

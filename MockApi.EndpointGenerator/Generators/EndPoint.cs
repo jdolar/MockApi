@@ -2,12 +2,9 @@
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using MockApi.EndpointGenerator.Models;
-using MockApi.EndpointGenerator.Models.FromJson;
-using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Net;
 using System.Text.Json;
 using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 namespace MockApi.EndpointGenerator.Generators;
@@ -19,12 +16,13 @@ internal static class EndPoint
         // Generate DTO
         ObjectModel requestModel = new($"{endPoint.Name}_{Constants.Generation.Files.RequestPostfix}", Constants.Generation.NameSpace);
         var requestProperties = endPoint.Request?.Properties;
-        foreach (var property in requestProperties ?? Enumerable.Empty<KeyValuePair<string, PropertyDefinition>>())
+        foreach (var property in requestProperties ?? Enumerable.Empty<KeyValuePair<string, PropertyModel>>())
         {
+            //property.Value.
             var propertyModel = Mapper.MapRequestProperty(property.Key, property.Value);
             requestModel.Properties.Add(propertyModel);
         }
-        var requestSource = Model.GenerateClass(requestModel);
+        var requestSource = Helper.CreateRequest(requestModel);
 
         // Generate Responses
         List<ClassDeclarationSyntax> responseSources = new();
@@ -34,10 +32,14 @@ internal static class EndPoint
             if (response.Body is not JsonElement body)
                 continue;
 
-            var responseProperties = Mapper.MapResponseProperties(body);
-            ObjectModel responseObject = new($"{endPoint.Name}_{Constants.Generation.Files.ResponsePostfix}_{response.StatusCode}", Constants.Generation.NameSpace, responseProperties);
-
-            var responseSource = Model.GenerateClass(responseObject);
+            Models.Response res = new()
+            {
+                StatusCode = response.StatusCode,
+                Description = response.Description,
+                Body = Mapper.MapResponseProperties(body)
+            };
+            ObjectModel responseObject = new($"{endPoint.Name}_{Constants.Generation.Files.ResponsePostfix}_{res.StatusCode}", Constants.Generation.NameSpace, res.Body);
+            var responseSource = Helper.CreateResponse(responseObject);
             responseSources.Add(responseSource);
         }
 
@@ -47,12 +49,12 @@ internal static class EndPoint
                 Token(SyntaxKind.SealedKeyword));
 
         classDeclaration = classDeclaration.AddMembers(
-            CreateProperty("Name", endPoint.Name),
-            CreateProperty("Group", Path.GetFileName(endPoint.Path)),
-            CreateProperty("Method", endPoint.Method),
-            CreateProperty("Path", endPoint.Path),
-            CreateProperty("Description", endPoint.Description!),
-            CreateMethod(endPoint.Method, endPoint.Path, endPoint.Name));
+            Helper.CreateProperty("Name", endPoint.Name),
+            Helper.CreateProperty("Group", Path.GetFileName(endPoint.Path)),
+            Helper.CreateProperty("Method", endPoint.Method),
+            Helper.CreateProperty("Path", endPoint.Path),
+            Helper.CreateProperty("Description", endPoint.Description!),
+            Helper.CreateMethod(endPoint.Method, endPoint.Path, endPoint.Name));
 
         var compilationUnit = CompilationUnit()
             .AddUsings(
@@ -75,124 +77,5 @@ internal static class EndPoint
             Source = compilationUnit.ToFullString()
         };
     }
-    internal static PropertyDeclarationSyntax CreateProperty(string name, string value)
-    {
-        return PropertyDeclaration(
-                PredefinedType(Token(SyntaxKind.StringKeyword)),
-                Identifier(name))
-            .AddModifiers(
-                Token(SyntaxKind.PublicKeyword),
-                Token(SyntaxKind.StaticKeyword))
-            .WithExpressionBody(
-                ArrowExpressionClause(
-                    LiteralExpression(
-                        SyntaxKind.StringLiteralExpression,
-                        Literal(value))))
-            .WithSemicolonToken(Token(SyntaxKind.SemicolonToken));
-    }
-    internal static GeneratedSource GenerateMapAll(IEnumerable<string> endpointTypes)
-    {
-        var statements = endpointTypes
-            .Select(CreateMapInvocation)
-            .ToArray();
-
-        var methodDeclaration = MethodDeclaration(
-                PredefinedType(Token(SyntaxKind.VoidKeyword)),
-                Identifier("MapAll"))
-            .AddModifiers(
-                Token(SyntaxKind.PublicKeyword),
-                Token(SyntaxKind.StaticKeyword))
-            .AddParameterListParameters(
-                Parameter(Identifier("app"))
-                    .WithType(ParseTypeName("IEndpointRouteBuilder")))
-            .WithBody(Block(statements));
-
-        var classDeclaration = ClassDeclaration("ToMap")
-            .AddModifiers(
-                Token(SyntaxKind.PublicKeyword),
-                Token(SyntaxKind.StaticKeyword))
-            .AddMembers(methodDeclaration);
-
-        var namespaceDeclaration = NamespaceDeclaration(
-                ParseName(Constants.Generation.NameSpace))
-            .AddMembers(classDeclaration);
-
-        var compilationUnit = CompilationUnit()
-            .AddUsings(
-                UsingDirective(ParseName("Microsoft.AspNetCore.Routing")))
-            .AddMembers(namespaceDeclaration)
-            .NormalizeWhitespace();
-
-        return new GeneratedSource()
-        {
-            HintName = "ToMap",
-            Source = compilationUnit.ToFullString()
-        };
-    }
-    internal static StatementSyntax CreateMapInvocation(string endpointType)
-    {
-        return ExpressionStatement(
-            InvocationExpression(
-                MemberAccessExpression(
-                    SyntaxKind.SimpleMemberAccessExpression,
-                    ParseName(endpointType),
-                    IdentifierName("Map")))
-            .AddArgumentListArguments(
-                Argument(IdentifierName("app"))));
-    }
-    internal static MethodDeclarationSyntax CreateMethod(string method, string route, string requestType)
-    {
-
-        var mapMethod = method.ToUpperInvariant() switch
-        {
-            "POST" => "Post",
-            "GET" => "Get",
-            "PUT" => "Put",
-            "DELETE" => "Delete",
-            "PATCH" => "Patch",
-            _ => throw new ArgumentOutOfRangeException(nameof(method), method, "Unsupported HTTP method.")
-        };
-
-        var lambda = ParenthesizedLambdaExpression()
-            .WithParameterList(
-                ParameterList(
-                    SingletonSeparatedList(
-                        Parameter(Identifier("request"))
-                            .WithType(ParseTypeName(requestType)))))
-            .WithBlock(
-                Block(
-                    ReturnStatement(
-                        InvocationExpression(
-                            MemberAccessExpression(
-                                SyntaxKind.SimpleMemberAccessExpression,
-                                IdentifierName("Results"),
-                                IdentifierName("Ok")))
-                        .AddArgumentListArguments(
-                            Argument(IdentifierName("request"))))));
-
-        var mapInvocation = InvocationExpression(
-                MemberAccessExpression(
-                    SyntaxKind.SimpleMemberAccessExpression,
-                    IdentifierName("app"),
-                    IdentifierName($"Map{mapMethod}")))
-            .AddArgumentListArguments(
-                Argument(
-                    LiteralExpression(
-                        SyntaxKind.StringLiteralExpression,
-                        Literal(route))),
-                Argument(lambda));
-
-        return MethodDeclaration(
-                PredefinedType(Token(SyntaxKind.VoidKeyword)),
-                Identifier("Map"))
-            .AddModifiers(
-                Token(SyntaxKind.PublicKeyword),
-                Token(SyntaxKind.StaticKeyword))
-            .AddParameterListParameters(
-                Parameter(Identifier("app"))
-                    .WithType(ParseTypeName("IEndpointRouteBuilder")))
-            .WithBody(
-                Block(
-                    ExpressionStatement(mapInvocation)));
-    }
+    internal static GeneratedSource GenerateMapAll(IEnumerable<string> endpointTypes) => Helper.GenerateMapAll("ToMap", endpointTypes);
 }

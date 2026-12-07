@@ -1,16 +1,14 @@
 ﻿using MockApi.EndpointGenerator.Models;
-using MockApi.EndpointGenerator.Models.FromJson;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 namespace MockApi.EndpointGenerator;
 internal static class Mapper
 {
-    internal static PropertyModel MapRequestProperty(string name, PropertyDefinition property)
+    internal static PropertyModel MapRequestProperty(string name, PropertyModel property)
     {
         return new PropertyModel
         {
-
             Name = name,
             Type = NormalizeType(property.Type),
             Nullable = property.Nullable,
@@ -26,12 +24,13 @@ internal static class Mapper
     internal static PropertyModel MapResponseProperty(JsonProperty property)
     {
         var value = property.Value;
+        
         return new PropertyModel
         {
             Name = property.Name,
             Type = NormalizeType(value),
-            Nullable = value.ValueKind == JsonValueKind.Null,
-            Required = true
+            Value = value.ToString(),
+            Nullable = value.ValueKind == JsonValueKind.Null
         };
     }
     internal static string NormalizeType(JsonElement type)
