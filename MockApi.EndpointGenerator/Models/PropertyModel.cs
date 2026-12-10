@@ -1,5 +1,5 @@
 ﻿namespace MockApi.EndpointGenerator.Models;
-internal sealed class PropertyModel
+public sealed class PropertyModel
 {
     public string Name { get; set; } = string.Empty;
     public string Type { get; set; } = string.Empty;

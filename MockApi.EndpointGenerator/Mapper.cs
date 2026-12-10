@@ -24,7 +24,7 @@ internal static class Mapper
     internal static PropertyModel MapResponseProperty(JsonProperty property)
     {
         var value = property.Value;
-        
+
         return new PropertyModel
         {
             Name = property.Name,
@@ -43,7 +43,7 @@ internal static class Mapper
             JsonValueKind.Object => "object",
             JsonValueKind.Array => "object[]",
             _ => "object"
-        };        
+        };
     }
     internal static string NormalizeType(string type)
     {
@@ -56,6 +56,65 @@ internal static class Mapper
             "object" => "object",
             "array" => "object[]",
             _ => "object"
+        };
+    }
+    internal static List<Models.Response> MapResponses(Models.FromJson.EndPoint endPoint)
+    {
+        List<Models.Response> responseBodies = new();
+        var responses = endPoint.Responses;
+        foreach (var response in responses)
+        {
+            if (response.Body is not JsonElement body)
+                continue;
+
+            Models.Response model = new()
+            {
+                StatusCode = new PropertyModel() { Name = nameof(Models.Response.StatusCode), Value = response.StatusCode.ToString(), Type = "int" },
+                Description = new PropertyModel() { Name = nameof(Models.Response.Description), Value = response.Description ??= string.Empty, Type = "string" },
+                Name = new PropertyModel() { Name = nameof(Models.Response.Name), Value = $"{endPoint.Name}_{Constants.Generation.Files.ResponsePostfix}_{response.StatusCode}", Type = "string" },
+                Body = Mapper.MapResponseProperties(body)
+            };
+
+            responseBodies.Add(model);
+        }
+
+        return responseBodies;
+    }
+    internal static List<PropertyModel> MapRequestProperties(Dictionary<string, PropertyModel> properties)
+    {
+        List<PropertyModel> responseProperties = new();
+        foreach (var property in properties ?? Enumerable.Empty<KeyValuePair<string, PropertyModel>>())
+        {
+            PropertyModel propertyModel = Mapper.MapRequestProperty(property.Key, property.Value);
+            responseProperties.Add(propertyModel);
+        }
+        return responseProperties;
+    }
+    internal static Models.Response ResolveResponse(IEnumerable<Models.Response> responses, int statusCode) => responses.FirstOrDefault(r => r.StatusCode.Value == statusCode.ToString());
+    internal static GeneratedSource MapGeneratedSource(Models.FromJson.EndPoint endPoint, string fileName, string source)
+    {
+        return new GeneratedSource()
+        {
+            Meta = new()
+            {
+                Name = endPoint.Name,
+                Method = endPoint.Method,
+                Path = endPoint.Path,
+                Group = endPoint.Group,
+                Description = endPoint.Description ??= string.Empty,
+                SourceFile = fileName ??= string.Empty
+            },
+
+            HintName = endPoint.Name,
+            Source = source
+        };
+    }
+    internal static GeneratedSource MapGeneratedSource(string name, string source)
+    {
+        return new GeneratedSource()
+        {
+            HintName = name,
+            Source = source
         };
     }
 }

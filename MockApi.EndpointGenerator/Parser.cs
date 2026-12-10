@@ -1,6 +1,4 @@
-﻿using Microsoft.CodeAnalysis;
-using MockApi.EndpointGenerator.Models.FromJson;
-using System;
+﻿using MockApi.EndpointGenerator.Models.FromJson;
 using System.Text.Json;
 namespace MockApi.EndpointGenerator;
 internal static class Parser

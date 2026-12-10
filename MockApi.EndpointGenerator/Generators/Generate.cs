@@ -3,13 +3,14 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using MockApi.EndpointGenerator.Models;
 using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Linq;
 namespace MockApi.EndpointGenerator.Generators;
 
 [Generator]
-internal sealed class Generator : IIncrementalGenerator
+internal sealed class Generate : IIncrementalGenerator
 {
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
@@ -37,24 +38,22 @@ internal sealed class Generator : IIncrementalGenerator
         context.RegisterSourceOutput(definitions,
         static (spc, endpoints) =>
         {
-            ObjectModel meta = new(Constants.Generation.Files.Meta, Constants.Generation.NameSpace);
+            Meta meta = new();
             foreach (var endpoint in endpoints)
             {
                 if (endpoint.Definition is null)
                     continue;
 
                 // Generate EndPoint
-                GeneratedSource endPointSource = EndPoint.Generate(endpoint.Definition!);
+                GeneratedSource endPointSource = Generate.EndPoint(endpoint.FilePath, endpoint.Definition!);
                 spc.AddSource($"{endPointSource.HintName}{Constants.Generation.Files.Postfix}", endPointSource.Source);
-                meta.Properties.Add(new PropertyModel()
-                {
-                    Name = endpoint.Definition!.Name,
-                    Type = $"{Constants.Generation.NameSpace}.Generated.{endpoint.Definition!.Name}"
-                });
+
+                //Add MetaData
+                meta.Data.Add(endPointSource.Meta);
             }
 
             // Generate Meta information
-            var metaSource = Helper.Generate_old(meta);
+            GeneratedSource metaSource = Generate.Meta(meta);
             spc.AddSource($"{metaSource.HintName}{Constants.Generation.Files.Postfix}", metaSource.Source);
         });
 
@@ -82,8 +81,7 @@ internal sealed class Generator : IIncrementalGenerator
         // Generate endpoint type names from JSON definitions
         var generatedEndpointTypes = definitions
          .Select(static (results, _) =>
-             results
-                 .Select(result =>
+             results.Select(result =>
                      $"global::{Constants.Generation.NameSpace}.Generated.{result.Definition!.Name}")
                  .ToImmutableArray());
 
@@ -105,8 +103,33 @@ internal sealed class Generator : IIncrementalGenerator
             if (endpoints.Length == 0)
                 return;
 
-            var endPoint = EndPoint.GenerateMapAll(endpoints);
+            GeneratedSource endPoint = Generate.MapAll(endpoints);
             spc.AddSource($"{endPoint.HintName}{Constants.Generation.Files.Postfix}", endPoint.Source);
         });
+    }
+    internal static GeneratedSource EndPoint(string fileName, Models.FromJson.EndPoint endPoint)
+    {
+        // Generate Request
+        List<PropertyModel> properties = Mapper.MapRequestProperties(endPoint.Request!.Properties);
+        ClassDeclarationSyntax request = Syntax.CreateRequest(endPoint.Name, properties);
+
+        // Generate Responses    
+        List<Models.Response> responseBodies = Mapper.MapResponses(endPoint);
+        List<ClassDeclarationSyntax> responses = Syntax.CreateResponses(responseBodies);
+        Models.Response returnResponse = Mapper.ResolveResponse(responseBodies, Constants.Generation.DefaultResponseStatusCode);
+
+        // Generate EndPoint
+        CompilationUnitSyntax source = Syntax.CreateEndPoint(endPoint, returnResponse, request, responses);
+        return Mapper.MapGeneratedSource(endPoint, fileName, source.ToFullString());
+    }
+    internal static GeneratedSource MapAll(IEnumerable<string> endpointTypes)
+    {
+        CompilationUnitSyntax source = Syntax.CreateMapAll(endpointTypes);
+        return Mapper.MapGeneratedSource("ToMap", source.ToFullString());
+    }
+    internal static GeneratedSource Meta(Meta meta)
+    {
+        CompilationUnitSyntax source = Syntax.CreateMeta(meta);
+        return Mapper.MapGeneratedSource(nameof(Meta), source.ToFullString());
     }
 }

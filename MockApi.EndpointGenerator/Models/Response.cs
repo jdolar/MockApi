@@ -1,8 +1,9 @@
 ﻿using System.Collections.Generic;
 namespace MockApi.EndpointGenerator.Models;
-internal sealed class Response
+public class Response
 {
-    internal int StatusCode { get; set; }
-    internal string? Description { get; set; } = string.Empty;
-    internal List<PropertyModel> Body { get; set; } = [];
+    public PropertyModel StatusCode { get; set; } = new PropertyModel();
+    public PropertyModel Name { get; set; } = new PropertyModel();
+    public PropertyModel? Description { get; set; } = new PropertyModel();
+    public List<PropertyModel> Body { get; set; } = [];
 }

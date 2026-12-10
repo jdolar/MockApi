@@ -12,5 +12,7 @@ internal sealed class Constants
         }
         internal const string NameSpace = "MockApi.Core.EndPoints";
         internal const string Interface = "IEndPoint";
+        internal const string ResponseBodyClass = "ResponseBody";
+        internal const int DefaultResponseStatusCode = 400;
     }
 }
