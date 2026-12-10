@@ -3,5 +3,5 @@ namespace MockApi.EndpointGenerator.Models.FromJson;
 internal sealed class Request
 {
     public string Type { get; set; } = "object";
-    public Dictionary<string, PropertyDefinition> Properties { get; set; } = [];
+    public Dictionary<string, PropertyModel> Properties { get; set; } = [];
 }

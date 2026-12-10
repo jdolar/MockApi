@@ -8,7 +8,7 @@ internal static class Parser
         PropertyNameCaseInsensitive = true
     };
 
-    public static EndPoint? Parse(string content)
+    internal static EndPoint? ParseFile(string content)
     {
         try
         {

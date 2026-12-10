@@ -13,11 +13,15 @@ public static class Configure
 
         builder.Services.AddLogging(builder =>
         {
+            builder.ClearProviders();
             builder.AddConsole();
-            builder.SetMinimumLevel(LogLevel.Debug);
+            builder.AddSimpleConsole(options =>
+            {
+                options.SingleLine = true;
+                options.TimestampFormat = "[HH:mm:ss] ";
+            });
         });
     }
-    #region Swagger
     public static void ConfigureSwagger(WebApplicationBuilder builder)
     {
         if (!builder.Environment.IsDevelopment()) return;
@@ -55,5 +59,4 @@ public static class Configure
             Loggers.Core.LogFailure(app.Logger, ex);
         }
     }
-    #endregion
 }

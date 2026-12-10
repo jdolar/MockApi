@@ -1,6 +1,7 @@
 {
   "name": "CreateUser",
-  "route": "/api/users",
+  "group": "Users",
+  "path": "/api/users",
   "method": "POST",
   "description": "Creates a new user.",
   "request": {
@@ -12,7 +13,8 @@
       },
       "email": {
         "type": "string",
-        "required": true
+        "required": true,
+        "nullable": true
       },
       "age": {
         "type": "integer",
