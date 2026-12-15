@@ -7,14 +7,13 @@ public static class PersonGenerator
         .RuleFor(p => p.Id, f => f.Random.Guid())
         .RuleFor(p => p.FirstName, f => f.Name.FirstName())
         .RuleFor(p => p.LastName, f => f.Name.LastName())
-        .RuleFor(p => p.Email, (f, p) =>
-            f.Internet.Email(p.FirstName, p.LastName))
+        .RuleFor(p => p.Email, (f, p) => f.Internet.Email(p.FirstName, p.LastName))
         .RuleFor(p => p.Phone, f => f.Phone.PhoneNumber())
-        .RuleFor(p => p.DateOfBirth, f =>
-            DateOnly.FromDateTime(
-                f.Date.Between(
-                    new DateTime(1950, 1, 1),
-                    new DateTime(2005, 12, 31))))
+        .RuleFor(p => p.DateOfBirth, f => f.Date.Between
+        (
+            new DateTime(1950, 1, 1),
+            new DateTime(2005, 12, 31))
+        )
         .RuleFor(p => p.Address, f => f.Address.FullAddress())
         .RuleFor(p => p.City, f => f.Address.City())
         .RuleFor(p => p.Country, f => f.Address.Country())

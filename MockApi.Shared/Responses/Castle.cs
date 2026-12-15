@@ -1,4 +1,6 @@
-﻿namespace MockApi.Shared.Responses;
+﻿using System.Collections.Generic;
+
+namespace MockApi.Shared.Responses;
 public sealed class Castle
 {
     public string Name { get; set; } = string.Empty;

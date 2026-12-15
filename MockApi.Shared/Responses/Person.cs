@@ -1,4 +1,6 @@
-﻿namespace MockApi.Shared.Responses;
+﻿using System;
+
+namespace MockApi.Shared.Responses;
 public sealed class Person
 {
     public Guid Id { get; set; }
@@ -6,7 +8,7 @@ public sealed class Person
     public string LastName { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public string Phone { get; set; } = string.Empty;
-    public DateOnly DateOfBirth { get; set; }
+    public DateTime DateOfBirth { get; set; }
     public string Address { get; set; } = string.Empty;
     public string City { get; set; } = string.Empty;
     public string Country { get; set; } = string.Empty;

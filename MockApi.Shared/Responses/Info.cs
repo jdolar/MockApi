@@ -1,4 +1,6 @@
-﻿namespace MockApi.Shared.Responses;
+﻿using System;
+
+namespace MockApi.Shared.Responses;
 public sealed class Info
 {
     public  string? Name { get; set; }
