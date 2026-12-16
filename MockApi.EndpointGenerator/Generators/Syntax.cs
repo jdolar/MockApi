@@ -39,7 +39,6 @@ internal static class Syntax
     {
         var metaData = CreateMetaData(meta);
         var metaClass = ClassDeclaration(nameof(Meta))
-
                 .AddModifiers(Token(SyntaxKind.PublicKeyword), Token(SyntaxKind.SealedKeyword))
                 .AddMembers(CreateDateTimeProperty(meta.Generated))
                 .AddMembers(metaData);
@@ -186,7 +185,7 @@ internal static class Syntax
                 CreateResponseProperty(new PropertyModel { Name = nameof(Models.Response.Name), Value = response.Name.Value, Type = "string" }),
                 CreateResponseProperty(new PropertyModel { Name = nameof(Models.Response.StatusCode), Value = response.StatusCode.Value.ToString() ?? string.Empty, Type = "int" }),
                 CreateResponseProperty(new PropertyModel { Name = nameof(Models.Response.Description), Value = response.Description?.Value ?? string.Empty, Type = "string" }),
-                CreateResponseProperty(new PropertyModel { Name = nameof(Models.Response.Body), Value = "", Type = Constants.Generation.ResponseBodyClass })
+                CreateResponseProperty(new PropertyModel { Name = nameof(Models.Response.Body), Value = string.Empty, Type = Constants.Generation.ResponseBodyClass })
             )
             .AddMembers(bodyClass);
 
@@ -309,19 +308,22 @@ internal static class Syntax
     }
     internal static PropertyDeclarationSyntax CreateRequestProperty(PropertyModel property)
     {
-        var accessorKind = property.Required ? SyntaxKind.InitAccessorDeclaration : SyntaxKind.SetAccessorDeclaration;
-        var propertyType = ParseTypeName(property.Type);
+        return CreateProperty(property);
+    }
+    internal static PropertyDeclarationSyntax CreateResponseProperty(PropertyModel property)
+    {
+        return CreateProperty(property)
+                .WithInitializer(EqualsValueClause(CreatePropertyValueLiteral(property)))
+                .WithSemicolonToken(Token(SyntaxKind.SemicolonToken));
+    }
+    internal static PropertyDeclarationSyntax CreateProperty(PropertyModel property)
+    {
+        SyntaxKind accessorKind = property.Required ? SyntaxKind.InitAccessorDeclaration : SyntaxKind.SetAccessorDeclaration;
+        TypeSyntax propertyType = ParseTypeName(property.Type);
+        List<SyntaxToken> modifiers = new() { Token(SyntaxKind.PublicKeyword) };
 
         if (property.Nullable && !property.Type.EndsWith("?"))
             propertyType = NullableType(propertyType);
-
-        var modifiers = new List<SyntaxToken>
-        {
-            Token(SyntaxKind.PublicKeyword)
-        };
-
-        if (property.Required)
-            modifiers.Add(Token(SyntaxKind.RequiredKeyword));
 
         return PropertyDeclaration(propertyType, property.Name)
                 .WithAccessorList(
@@ -352,38 +354,6 @@ internal static class Syntax
                 .WithInitializer(
                     EqualsValueClause(CreateDateTimeExpression(generated)))
                 .WithSemicolonToken(Token(SyntaxKind.SemicolonToken));
-    }
-    internal static PropertyDeclarationSyntax CreateResponseProperty(PropertyModel property)
-    {
-        var accessorKind = property.Required ? SyntaxKind.InitAccessorDeclaration : SyntaxKind.SetAccessorDeclaration;
-        var propertyType = ParseTypeName(property.Type);
-
-        if (property.Nullable && !property.Type.EndsWith("?"))
-            propertyType = NullableType(propertyType);
-
-        var modifiers = new List<SyntaxToken>
-        {
-            Token(SyntaxKind.PublicKeyword)
-        };
-
-        return PropertyDeclaration(propertyType, property.Name)
-                .WithAccessorList(
-                    AccessorList(
-                        List(new[]
-                        {
-                            AccessorDeclaration(SyntaxKind.GetAccessorDeclaration)
-                                .WithSemicolonToken(Token(SyntaxKind.SemicolonToken)),
-
-                            AccessorDeclaration(accessorKind)
-                                .WithSemicolonToken(Token(SyntaxKind.SemicolonToken)),
-                        }
-                    )
-                )
-             )
-            .WithInitializer(EqualsValueClause(CreatePropertyValueLiteral(property)))
-            .WithSemicolonToken(Token(SyntaxKind.SemicolonToken))
-            .AddModifiers(modifiers.ToArray()
-            );
     }
     internal static PropertyDeclarationSyntax CreateEndPointField(PropertyModel model)
     {

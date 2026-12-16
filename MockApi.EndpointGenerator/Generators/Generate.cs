@@ -130,6 +130,6 @@ internal sealed class Generate : IIncrementalGenerator
     internal static GeneratedSource Meta(Meta meta)
     {
         CompilationUnitSyntax source = Syntax.CreateMeta(meta);
-        return Mapper.MapGeneratedSource(nameof(Meta), source.ToFullString());
+        return Mapper.MapGeneratedSource(nameof(Models.Meta), source.ToFullString());
     }
 }
