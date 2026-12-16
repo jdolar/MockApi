@@ -1,5 +1,4 @@
 ﻿using System;
-
 namespace MockApi.Shared.Responses;
 public sealed class Person
 {

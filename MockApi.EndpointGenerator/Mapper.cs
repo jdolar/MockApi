@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 namespace MockApi.EndpointGenerator;
+
 internal static class Mapper
 {
     internal static PropertyModel MapRequestProperty(string name, PropertyModel property)
@@ -71,7 +72,7 @@ internal static class Mapper
             {
                 StatusCode = new PropertyModel() { Name = nameof(Models.Response.StatusCode), Value = response.StatusCode.ToString(), Type = "int" },
                 Description = new PropertyModel() { Name = nameof(Models.Response.Description), Value = response.Description ??= string.Empty, Type = "string" },
-                Name = new PropertyModel() { Name = nameof(Models.Response.Name), Value = $"{endPoint.Name}_{Constants.Generation.Files.ResponsePostfix}_{response.StatusCode}", Type = "string" },
+                Name = new PropertyModel() { Name = nameof(Models.Response.Name), Value = $"{endPoint.Name}_{Constants.Generation.ResponseClass}_{response.StatusCode}", Type = "string" },
                 Body = Mapper.MapResponseProperties(body)
             };
 
@@ -116,5 +117,28 @@ internal static class Mapper
             HintName = name,
             Source = source
         };
+    }
+    internal static void MapDefaultResponse(int statusCode, string className, bool isFailed, List<Models.Response> @responseBodies)
+    {
+        Models.Response? responseExists = responseBodies.FirstOrDefault(r => int.TryParse(r.StatusCode.Value, out var outStatusCode) && statusCode == outStatusCode);
+
+        if (responseExists is null)
+        {
+            string result = isFailed ? "Failed" : "Successful";
+            var body = new List<PropertyModel>()
+            {
+                new PropertyModel { Name = "message", Value = $"Default response for {result} {className}.", Type = "string" }
+            };
+
+            Models.Response response = new()
+            {
+                Name = new PropertyModel() { Name = nameof(Models.Response.Name), Value = $"{className}_{Constants.Generation.ResponseClass}_{statusCode}", Type = "string" },
+                StatusCode = new PropertyModel() { Name = nameof(Models.Response.StatusCode), Value = statusCode.ToString(), Type = "int" },
+                Description = new PropertyModel() { Name = nameof(Models.Response.Description), Value = $"{className}: {result} {Constants.Generation.ResponseClass}.", Type = "string" },
+                Body = body
+            };
+
+            responseBodies.Add(response);
+        }
     }
 }

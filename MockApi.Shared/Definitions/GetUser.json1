@@ -24,8 +24,8 @@
       }
     },
     {
-      "statusCode": 404,
-      "description": "User not found",
+      "statusCode": 400,
+      "description": "Invalid user ID",
       "when": {
         "path": {
           "id": 999

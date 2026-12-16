@@ -29,7 +29,10 @@ public static class Configure
         try
         {
             builder.Services.AddEndpointsApiExplorer();
-            builder.Services.AddSwaggerGen();
+            builder.Services.AddSwaggerGen(options =>
+            {
+                options.CustomSchemaIds(type => type.FullName!.Replace("+", "."));
+            });
 
             ServiceDescriptor? swaggerService = builder.Services.FirstOrDefault(service => service.ServiceType == typeof(ISwaggerProvider));
             _swaggerEnabled = swaggerService != null;

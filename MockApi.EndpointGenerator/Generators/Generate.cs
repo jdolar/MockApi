@@ -82,7 +82,7 @@ internal sealed class Generate : IIncrementalGenerator
         var generatedEndpointTypes = definitions
          .Select(static (results, _) =>
              results.Select(result =>
-                     $"global::{Constants.Generation.NameSpace}.Generated.{result.Definition!.Name}")
+                     $"global::{Constants.Generation.GeneratedNameSpace}.{result.Definition!.Name}")
                  .ToImmutableArray());
 
         // Collect manually written endpoint types
@@ -115,7 +115,7 @@ internal sealed class Generate : IIncrementalGenerator
 
         // Generate Responses    
         List<Models.Response> responseBodies = Mapper.MapResponses(endPoint);
-        List<ClassDeclarationSyntax> responses = Syntax.CreateResponses(responseBodies);
+        List<ClassDeclarationSyntax> responses = Syntax.CreateResponses(endPoint.Name, responseBodies);
         Models.Response returnResponse = Mapper.ResolveResponse(responseBodies, Constants.Generation.DefaultResponseStatusCode);
 
         // Generate EndPoint

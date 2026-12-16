@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Linq;
 using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 namespace MockApi.EndpointGenerator.Generators;
+
 internal static class Syntax
 {
     internal static CompilationUnitSyntax CreateEndPoint(Models.FromJson.EndPoint endPoint, Models.Response returnResponse, ClassDeclarationSyntax request, List<ClassDeclarationSyntax> responses)
@@ -19,7 +20,7 @@ internal static class Syntax
                  CreateEndPointField(new PropertyModel { Name = nameof(Models.FromJson.EndPoint.Path), Value = endPoint.Path, Type = "string" }),
                  CreateEndPointField(new PropertyModel { Name = nameof(Models.FromJson.EndPoint.Method), Value = endPoint.Method, Type = "string" }),
                  CreateEndPointField(new PropertyModel { Name = nameof(Models.FromJson.EndPoint.Description), Value = endPoint.Description ??= string.Empty, Type = "string" }),
-                 CreateMethod(endPoint.Method, endPoint.Path, endPoint.Name, returnResponse.Name.Value));
+                 CreateMethod(endPoint.Method, endPoint.Path, endPoint.Name, returnResponse.Name.Value, int.TryParse(returnResponse.StatusCode.Value, out var statusCode) ? statusCode : 0));
 
         return CompilationUnit()
             .AddUsings(
@@ -28,7 +29,7 @@ internal static class Syntax
                 UsingDirective(ParseName("Microsoft.AspNetCore.Routing")),
                 UsingDirective(ParseName("Microsoft.Extensions.DependencyInjection")),
                 UsingDirective(ParseName("Microsoft.Extensions.Logging")))
-            .AddMembers(NamespaceDeclaration(ParseName($"{Constants.Generation.NameSpace}.Generated"))
+            .AddMembers(NamespaceDeclaration(ParseName(Constants.Generation.GeneratedNameSpace))
             .AddMembers(endPointClass)
             .AddMembers(request)
             .AddMembers(responses.ToArray()))
@@ -48,7 +49,7 @@ internal static class Syntax
                 UsingDirective(ParseName("System")),
                 UsingDirective(ParseName("MockApi.Core.Data")),
                 UsingDirective(ParseName("System.Collections.Generic")))
-            .AddMembers(NamespaceDeclaration(ParseName($"{Constants.Generation.NameSpace}.Generated"))
+            .AddMembers(NamespaceDeclaration(ParseName($"{Constants.Generation.GeneratedNameSpace}"))
             .AddMembers(metaClass))
             .NormalizeWhitespace();
     }
@@ -153,14 +154,20 @@ internal static class Syntax
             _ => LiteralExpression(SyntaxKind.NullLiteralExpression)
         };
     }
-    internal static List<ClassDeclarationSyntax> CreateResponses(List<Models.Response> responseBodies)
+    internal static List<ClassDeclarationSyntax> CreateResponses(string className, List<Models.Response> responseBodies)
     {
         List<ClassDeclarationSyntax> responseSources = new();
+
+        Mapper.MapDefaultResponse(201, className, false, responseBodies);
+        Mapper.MapDefaultResponse(200, className, false, responseBodies);
+        Mapper.MapDefaultResponse(404, className, true, responseBodies);
+
         foreach (var response in responseBodies)
         {
             var responseSource = CreateResponse(response);
             responseSources.Add(responseSource);
         }
+
         return responseSources;
     }
     internal static ClassDeclarationSyntax CreateResponse(Models.Response response)
@@ -191,13 +198,13 @@ internal static class Syntax
             .Select(CreateRequestProperty)
             .ToArray();
 
-        return ClassDeclaration($"{name}_{Constants.Generation.Files.RequestPostfix}")
+        return ClassDeclaration($"{name}_{Constants.Generation.RequestClass}")
             .AddModifiers(
                 Token(SyntaxKind.PublicKeyword),
                 Token(SyntaxKind.SealedKeyword))
             .AddMembers(requestProperties);
     }
-    internal static MethodDeclarationSyntax CreateMethod(string method, string route, string requestType, string responseType)
+    internal static MethodDeclarationSyntax CreateMethod(string method, string route, string requestType, string responseType, int responseStatusCode)
     {
         var responseDeclaration = LocalDeclarationStatement(
                 VariableDeclaration(
@@ -210,7 +217,6 @@ internal static class Syntax
                                     ParseTypeName(responseType))
                                 .WithArgumentList(
                                     ArgumentList())))));
-
         var returnStatement = ReturnStatement(
                 InvocationExpression(
                     MemberAccessExpression(
@@ -230,7 +236,6 @@ internal static class Syntax
                             IdentifierName("StatusCode")))
                     .WithNameColon(
                         NameColon(IdentifierName("statusCode")))));
-
         var mapMethod = method.ToUpperInvariant() switch
         {
             "POST" => "Post",
@@ -240,27 +245,55 @@ internal static class Syntax
             "PATCH" => "Patch",
             _ => throw new ArgumentOutOfRangeException(nameof(method), method, "Unsupported HTTP method.")
         };
-
         var lambda = ParenthesizedLambdaExpression()
             .WithParameterList(
                 ParameterList(
                     SingletonSeparatedList(
                         Parameter(Identifier("request"))
-                            .WithType(ParseTypeName($"{requestType}_Request")))))
+                            .WithType(ParseTypeName($"{requestType}_{Constants.Generation.RequestClass}")))))
             .WithBlock(
                 Block(responseDeclaration, returnStatement));
 
         var mapInvocation = InvocationExpression(
-                MemberAccessExpression(
-                    SyntaxKind.SimpleMemberAccessExpression,
-                    IdentifierName("app"),
-                    IdentifierName($"Map{mapMethod}")))
-            .AddArgumentListArguments(
-                Argument(
-                    LiteralExpression(
-                        SyntaxKind.StringLiteralExpression,
-                        Literal(route))),
-                Argument(lambda));
+             MemberAccessExpression(
+                SyntaxKind.SimpleMemberAccessExpression,
+                IdentifierName("app"),
+                IdentifierName($"Map{mapMethod}")))
+             .AddArgumentListArguments(
+                    Argument(
+                        LiteralExpression(
+                            SyntaxKind.StringLiteralExpression,
+                            Literal(route))),
+                    Argument(lambda));
+
+        var acceptsInvocation = InvocationExpression(
+            MemberAccessExpression(
+                SyntaxKind.SimpleMemberAccessExpression,
+                mapInvocation,
+                GenericName(Identifier("Accepts"))
+                .AddTypeArgumentListArguments(ParseTypeName($"{requestType}_{Constants.Generation.RequestClass}"))))
+                .AddArgumentListArguments(
+                    Argument(
+                        LiteralExpression(
+                            SyntaxKind.StringLiteralExpression,
+                            Literal("application/json"))))
+                .WithLeadingTrivia(Whitespace("    "), EndOfLine("\r\n"));
+
+        var producesInvocation = InvocationExpression(
+            MemberAccessExpression(
+                SyntaxKind.SimpleMemberAccessExpression,
+                acceptsInvocation,
+                GenericName(Identifier("Produces"))
+                .AddTypeArgumentListArguments(ParseTypeName($"{responseType}.{Constants.Generation.ResponseBodyClass}"))))
+                .AddArgumentListArguments(
+                    Argument(
+                        LiteralExpression(
+                        SyntaxKind.NumericLiteralExpression,
+                        Literal(responseStatusCode))),
+                    Argument(
+                        LiteralExpression(
+                            SyntaxKind.StringLiteralExpression,
+                            Literal("application/json"))));
 
         return MethodDeclaration(
                 PredefinedType(Token(SyntaxKind.VoidKeyword)),
@@ -272,8 +305,7 @@ internal static class Syntax
                 Parameter(Identifier("app"))
                     .WithType(ParseTypeName("IEndpointRouteBuilder")))
             .WithBody(
-                Block(
-                    ExpressionStatement(mapInvocation)));
+                Block(ExpressionStatement(producesInvocation)));
     }
     internal static PropertyDeclarationSyntax CreateRequestProperty(PropertyModel property)
     {
