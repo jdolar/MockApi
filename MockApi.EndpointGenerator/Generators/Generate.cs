@@ -67,7 +67,7 @@ internal sealed class Generate : IIncrementalGenerator
 
                 if (symbol is INamedTypeSymbol namedSymbol &&
                     namedSymbol.AllInterfaces.Any(
-                        i => i.Name == Constants.Generation.Interface))
+                        i => i.Name == Constants.Interface))
                 {
                     return namedSymbol.ToDisplayString(
                         SymbolDisplayFormat.FullyQualifiedFormat);
@@ -82,7 +82,7 @@ internal sealed class Generate : IIncrementalGenerator
         var generatedEndpointTypes = definitions
          .Select(static (results, _) =>
              results.Select(result =>
-                     $"global::{Constants.Generation.GeneratedNameSpace}.{result.Definition!.Name}")
+                     $"global::{Constants.Generation.NameSpace}.{result.Definition!.Name}")
                  .ToImmutableArray());
 
         // Collect manually written endpoint types
@@ -116,7 +116,7 @@ internal sealed class Generate : IIncrementalGenerator
         // Generate Responses    
         List<Models.Response> responseBodies = Mapper.MapResponses(endPoint);
         List<ClassDeclarationSyntax> responses = Syntax.CreateResponses(endPoint.Name, responseBodies);
-        Models.Response returnResponse = Mapper.ResolveResponse(responseBodies, Constants.Generation.DefaultResponseStatusCode);
+        Models.Response returnResponse = Mapper.ResolveResponse(responseBodies, Constants.Generation.Response.DefaultStatusCode);
 
         // Generate EndPoint
         CompilationUnitSyntax source = Syntax.CreateEndPoint(endPoint, returnResponse, request, responses);

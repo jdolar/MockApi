@@ -72,7 +72,7 @@ internal static class Mapper
             {
                 StatusCode = new PropertyModel() { Name = nameof(Models.Response.StatusCode), Value = response.StatusCode.ToString(), Type = "int" },
                 Description = new PropertyModel() { Name = nameof(Models.Response.Description), Value = response.Description ??= string.Empty, Type = "string" },
-                Name = new PropertyModel() { Name = nameof(Models.Response.Name), Value = $"{endPoint.Name}_{Constants.Generation.ResponseClass}_{response.StatusCode}", Type = "string" },
+                Name = new PropertyModel() { Name = nameof(Models.Response.Name), Value = $"{endPoint.Name}_{Constants.Generation.Response.BodyClass}_{response.StatusCode}", Type = "string" },
                 Body = Mapper.MapResponseProperties(body)
             };
 
@@ -132,9 +132,9 @@ internal static class Mapper
 
             Models.Response response = new()
             {
-                Name = new PropertyModel() { Name = nameof(Models.Response.Name), Value = $"{className}_{Constants.Generation.ResponseClass}_{statusCode}", Type = "string" },
+                Name = new PropertyModel() { Name = nameof(Models.Response.Name), Value = $"{className}_{Constants.Generation.Response.BodyClass}_{statusCode}", Type = "string" },
                 StatusCode = new PropertyModel() { Name = nameof(Models.Response.StatusCode), Value = statusCode.ToString(), Type = "int" },
-                Description = new PropertyModel() { Name = nameof(Models.Response.Description), Value = $"{className}: {result} {Constants.Generation.ResponseClass}.", Type = "string" },
+                Description = new PropertyModel() { Name = nameof(Models.Response.Description), Value = $"{className}: {result} {Constants.Generation.Response.BodyClass}.", Type = "string" },
                 Body = body
             };
 

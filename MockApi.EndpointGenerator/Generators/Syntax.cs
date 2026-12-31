@@ -12,7 +12,7 @@ internal static class Syntax
 {
     internal static CompilationUnitSyntax CreateEndPoint(Models.FromJson.EndPoint endPoint, Models.Response returnResponse, ClassDeclarationSyntax request, List<ClassDeclarationSyntax> responses)
     {
-        var endPointClass = ClassDeclaration($"{endPoint.Name} : {Constants.Generation.Interface}")
+        var endPointClass = ClassDeclaration($"{endPoint.Name} : {Constants.Interface}")
              .AddModifiers(Token(SyntaxKind.PublicKeyword), Token(SyntaxKind.SealedKeyword))
              .AddMembers(
                  CreateEndPointField(new PropertyModel { Name = nameof(Models.FromJson.EndPoint.Name), Value = endPoint.Name, Type = "string" }),
@@ -29,7 +29,7 @@ internal static class Syntax
                 UsingDirective(ParseName("Microsoft.AspNetCore.Routing")),
                 UsingDirective(ParseName("Microsoft.Extensions.DependencyInjection")),
                 UsingDirective(ParseName("Microsoft.Extensions.Logging")))
-            .AddMembers(NamespaceDeclaration(ParseName(Constants.Generation.GeneratedNameSpace))
+            .AddMembers(NamespaceDeclaration(ParseName(Constants.Generation.NameSpace))
             .AddMembers(endPointClass)
             .AddMembers(request)
             .AddMembers(responses.ToArray()))
@@ -48,7 +48,7 @@ internal static class Syntax
                 UsingDirective(ParseName("System")),
                 UsingDirective(ParseName("MockApi.Core.Data")),
                 UsingDirective(ParseName("System.Collections.Generic")))
-            .AddMembers(NamespaceDeclaration(ParseName($"{Constants.Generation.GeneratedNameSpace}"))
+            .AddMembers(NamespaceDeclaration(ParseName($"{Constants.Generation.NameSpace}"))
             .AddMembers(metaClass))
             .NormalizeWhitespace();
     }
@@ -132,8 +132,8 @@ internal static class Syntax
                 SyntaxKind.StringLiteralExpression,
                 Literal(property.Value)),
 
-            Constants.Generation.ResponseBodyClass => ObjectCreationExpression(
-                                ParseTypeName(Constants.Generation.ResponseBodyClass))
+            Constants.Generation.Response.BodyClass => ObjectCreationExpression(
+                                ParseTypeName(Constants.Generation.Response.BodyClass))
                                 .WithArgumentList(ArgumentList()),
 
             "List<MetaData>" => ObjectCreationExpression(
@@ -175,7 +175,7 @@ internal static class Syntax
             .Select(CreateResponseProperty)
             .ToArray();
 
-        var bodyClass = ClassDeclaration(Constants.Generation.ResponseBodyClass)
+        var bodyClass = ClassDeclaration(Constants.Generation.Response.BodyClass)
           .AddModifiers(Token(SyntaxKind.PublicKeyword), Token(SyntaxKind.SealedKeyword))
           .AddMembers(responseBody);
 
@@ -185,7 +185,7 @@ internal static class Syntax
                 CreateResponseProperty(new PropertyModel { Name = nameof(Models.Response.Name), Value = response.Name.Value, Type = "string" }),
                 CreateResponseProperty(new PropertyModel { Name = nameof(Models.Response.StatusCode), Value = response.StatusCode.Value.ToString() ?? string.Empty, Type = "int" }),
                 CreateResponseProperty(new PropertyModel { Name = nameof(Models.Response.Description), Value = response.Description?.Value ?? string.Empty, Type = "string" }),
-                CreateResponseProperty(new PropertyModel { Name = nameof(Models.Response.Body), Value = string.Empty, Type = Constants.Generation.ResponseBodyClass })
+                CreateResponseProperty(new PropertyModel { Name = nameof(Models.Response.Body), Value = string.Empty, Type = Constants.Generation.Response.BodyClass })
             )
             .AddMembers(bodyClass);
 
@@ -197,7 +197,7 @@ internal static class Syntax
             .Select(CreateRequestProperty)
             .ToArray();
 
-        return ClassDeclaration($"{name}_{Constants.Generation.RequestClass}")
+        return ClassDeclaration($"{name}_{Constants.Generation.Request.Postfix}")
             .AddModifiers(
                 Token(SyntaxKind.PublicKeyword),
                 Token(SyntaxKind.SealedKeyword))
@@ -249,7 +249,7 @@ internal static class Syntax
                 ParameterList(
                     SingletonSeparatedList(
                         Parameter(Identifier("request"))
-                            .WithType(ParseTypeName($"{requestType}_{Constants.Generation.RequestClass}")))))
+                            .WithType(ParseTypeName($"{requestType}_Request")))))
             .WithBlock(
                 Block(responseDeclaration, returnStatement));
 
@@ -270,7 +270,7 @@ internal static class Syntax
                 SyntaxKind.SimpleMemberAccessExpression,
                 mapInvocation,
                 GenericName(Identifier("Accepts"))
-                .AddTypeArgumentListArguments(ParseTypeName($"{requestType}_{Constants.Generation.RequestClass}"))))
+                .AddTypeArgumentListArguments(ParseTypeName($"{requestType}_{Constants.Generation.Request.Postfix}"))))
                 .AddArgumentListArguments(
                     Argument(
                         LiteralExpression(
@@ -283,7 +283,7 @@ internal static class Syntax
                 SyntaxKind.SimpleMemberAccessExpression,
                 acceptsInvocation,
                 GenericName(Identifier("Produces"))
-                .AddTypeArgumentListArguments(ParseTypeName($"{responseType}.{Constants.Generation.ResponseBodyClass}"))))
+                .AddTypeArgumentListArguments(ParseTypeName($"{responseType}.{Constants.Generation.Response.BodyClass}"))))
                 .AddArgumentListArguments(
                     Argument(
                         LiteralExpression(
